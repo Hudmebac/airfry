@@ -7,8 +7,12 @@ Air Fry Tool is a modern web application that helps users find the perfect air f
 - **Camera Functionality**: Take a photo of your food using your device's camera.
 - **Image Upload**: Upload images of food items for instant identification.
 - **Type or Speak Food Name**: Enter food names manually or use the built-in microphone for speech-to-text.
-- **Smart Results**: Get cooking time, temperature, menu ideas, estimated calories, and drink pairings for your food.
-- **Timer**: Start a timer for the recommended cooking time.
+- **Smart Results**: Get cooking time, temperature, menu ideas, estimated calories, a safe inside temperature, and drink pairings for your food.
+- **Clear Answers**: A short guidance line says when to flip or shake, and a timer counts the cook down.
+- **Timer**: Start a timer for the recommended cooking time. Add or subtract minutes while it runs, and watch the progress bar.
+- **Built-in Cookbook**: about 210 foods in 14 groups (chicken, beef, pork and lamb, sausages, fish, potatoes, vegetables, fruit, bread, frozen, vegetarian, breakfast, nuts, desserts) answer at once, with no wait. Open the cookbook button to browse or search it. The time follows the amount and the state you pick.
+- **Quick Picks**: Tap a common food to get its time and temperature in one touch.
+- **°C / °F Toggle**: Show the cooking temperature in Celsius or Fahrenheit. Your choice is saved.
 - **Recent & Favorite Foods**: Quickly access your history and favorite foods.
 - **Share**: Share your results via Facebook, WhatsApp, or copy to clipboard.
 - **Accessibility**: Fully accessible with keyboard navigation and screen reader support.

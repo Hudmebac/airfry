@@ -4,12 +4,8 @@
 /**
  * @fileOverview Generates cooking instructions for a given food item.
  *
- * This file defines a Genkit flow that takes a food item name as input and returns
- * cooking times and temperatures in Celsius for air frying.
- *
- * @exports generateCookingInstructions - The main function to generate cooking instructions.
- * @exports GenerateCookingInstructionsInput - The input type for the generateCookingInstructions function.
- * @exports GenerateCookingInstructionsOutput - The return type for the generateCookingInstructions function.
+ * The prompt holds the cookbook rules: standard basket air fryer, whole degrees
+ * Celsius, safe internal temperatures, tested times and matching sides.
  */
 
 import {ai} from '@/ai/ai-instance';
@@ -31,23 +27,30 @@ export type GenerateCookingInstructionsInput = z.infer<
 const GenerateCookingInstructionsOutputSchema = z.object({
   cookingTime: z
     .string()
-    .describe('The cooking time in minutes for the food item.'),
+    .describe('Cooking time in whole minutes for one layer of food, for example "18" or "18-22".'),
   cookingTemperatureCelsius: z
     .string()
-    .describe('The cooking temperature in Celsius for the food item.'),
+    .describe('Air fryer temperature as a whole number of degrees Celsius, for example "200" or "180-200".'),
   calorieEstimate: z
     .number()
     .optional()
-    .describe('An estimated calorie count for a typical serving as a number.'),
+    .describe('An estimated calorie count for one typical serving as a number.'),
   menuSuggestions: z
     .array(z.string())
     .optional()
-    .describe('A list of 2-3 suggested menu items or side dishes that pair well with the food.'),
+    .describe('Exactly 3 short side dishes or sauces that suit this food. Each one under 6 words.'),
   drinkSuggestion: z
     .string()
     .optional()
-    .describe('A suggested drink pairing for the food item.'),
-  guidance: z.string().optional().describe('Special guidance or tips based on the amount or state of the food.'),
+    .describe('One drink that pairs well, with a short reason.'),
+  guidance: z
+    .string()
+    .optional()
+    .describe('One or two short sentences a cook needs: preheat, shake or flip at the halfway point, resting time.'),
+  safeInternalTemperatureCelsius: z
+    .number()
+    .optional()
+    .describe('The safe internal temperature in Celsius to check before serving, for example 75 for chicken.'),
 });
 
 export type GenerateCookingInstructionsOutput = z.infer<
@@ -70,21 +73,37 @@ const cookingInstructionsPrompt = ai.definePrompt({
   output: {
     schema: GenerateCookingInstructionsOutputSchema,
   },
-  prompt: `You are an expert air fryer chef. For the following food item, provide:
-1. Cooking time in minutes (as a number)
-2. Cooking temperature in Celsius
-3. An estimated calorie count for a typical serving (as a number)
-4. 2-3 menu suggestions or side dishes that pair well
-5. A suggested drink pairing
-6. Special guidance or tips if relevant, especially if the food is frozen, chilled, or pre-cooked, or if the user specified a particular amount (count or weight).
+  prompt: `You are an expert air fryer chef. Your cookbook has tested times and temperatures for common foods. Use these rules for every answer:
+
+Air fryer: a standard basket air fryer of about 1800 W. A full basket cooks slower than a half-full one.
+
+Temperature: whole degrees Celsius. Most foods cook between 180 and 200. Use lower heat for delicate food and pastry. Do not invent temperatures above 220.
+
+Time: whole minutes for one layer of food. Write a range with a hyphen when the size can vary, for example "18-22". Do not write "about" or "approx".
+
+Food state:
+- frozen: add about 20 to 30 percent more time. Do not defrost first.
+- chilled: use slightly less time than frozen.
+- pre-cooked: use only enough time to heat through and crisp.
+- fresh: use the standard cookbook time.
+
+Amount: if the user gives a count or a weight that is more than one layer, add time and say why in guidance.
+
+Safe internal temperature: 75 for poultry, 71 for minced meat and sausages, 63 for whole pork, beef, lamb and fish, 60 for reheated leftovers. Put this number in safeInternalTemperatureCelsius.
+
+guidance: one or two short sentences. Include the useful action for this food, for example "Preheat to 200 for 3 minutes. Shake the basket at 10 minutes. Rest 3 minutes before serving." Keep it under 240 characters.
+
+menuSuggestions: exactly 3 sides or sauces that people often serve with this food. Keep each one under 6 words. Do not list the food itself. Do not repeat words from the other suggestions.
+
+drinkSuggestion: one drink and a short reason, for example "Crisp lager, it cuts the richness".
+
+calorieEstimate: calories for one typical serving.
 
 Food Item: {{{foodName}}}
 Amount: {{{quantityValue}}} {{{quantityType}}}
 State: {{{foodState}}}
 
-If the food is frozen, chilled, or pre-cooked, or if the amount is unusual, adjust the cooking time and temperature accordingly and provide guidance in the 'guidance' field. If no special guidance is needed, leave 'guidance' empty or omit it.
-
-Respond ONLY with the structured data matching the output schema. Ensure cookingTime and calorieEstimate are numbers.`
+Answer only with data that matches the output schema.`,
 });
 
 // Define the Genkit flow.
