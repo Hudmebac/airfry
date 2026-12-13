@@ -38,3 +38,8 @@ yarn-error.log*
 next-env.d.ts
 
 .genkit/*
+
+# env files (never commit keys)
+.env
+.env.*
+!.env.example
