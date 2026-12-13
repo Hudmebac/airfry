@@ -33,6 +33,14 @@ Air Fry Tool is a modern web application that helps users find the perfect air f
 3. Start the development server: `npm run dev`
 4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## API Key
+
+The app uses a Google Gemini key for photos and for foods that are not in the cookbook. The cookbook answers work without a key.
+
+- **On your machine:** put the key in a local `.env` file as `GOOGLE_GENAI_API_KEY=your-key-here`. Git ignores this file. Do not commit it.
+- **On the live site:** put the same name in Netlify under **Site configuration → Environment variables**.
+- **Never** put the key in the code, in `.env.example`, or in a commit.
+
 ## Author
 - Craig Heggie
 
